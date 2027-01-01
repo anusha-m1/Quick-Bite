@@ -1,0 +1,43 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Browse fresh meals from the Quick Bite kitchen.">
+    <title>Quick Bite | Fresh food, right on time</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+    <link rel="stylesheet" href="{% static 'css/cart-preview.css' %}">
+    <script defer src="{% static 'js/cart-preview.js' %}"></script>
+<link rel="stylesheet" href="{% static 'css/responsive.css' %}"></head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{% url 'home' %}"><span class="brand-mark">QB</span><span>quick<span class="brand-accent">bite</span></span></a>
+  <nav class="nav-links" aria-label="Main navigation"><a class="active" href="{% url 'home' %}">Menu</a><a href="#about">About</a></nav>
+
+</header>
+<main>
+  {% if dining_table %}<div class="container py-2"><div class="alert alert-success mb-0" role="status">You are ordering at <strong>Table {{ dining_table.table_number }}</strong>. Your order will go directly to the kitchen.</div></div>{% endif %}
+  {% for message in messages %}<div class="order-message">{{ message }}</div>{% endfor %}
+  <section class="hero">
+    <div class="hero-copy"><p class="eyebrow"><span class="live-dot"></span> MADE FRESH, EVERY DAY</p><h1>Your next<br><em>great bite.</em></h1><p class="hero-text">Good food should fit your day. Find a favorite, discover something new, and let us take care of the rest.</p><a class="hero-button" href="#menu">Explore the menu <span aria-hidden="true">↓</span></a></div>
+    <div class="hero-art" aria-label="Quick Bite food selection"><div class="sunburst"></div><div class="plate"><span>🍕</span></div><div class="art-note note-one">FRESH<br>DAILY</div><div class="art-note note-two">MADE<br>WITH CARE</div><div class="hero-caption">SIMPLE INGREDIENTS. BIG FLAVOUR.</div></div>
+    <div class="hero-number">01 <span>/ MENU</span></div>
+  </section>
+  <section class="menu-section" id="menu">
+    <div class="section-heading"><div><p class="eyebrow">A LITTLE SOMETHING FOR EVERYONE</p><h2>Find your <em>favorite.</em></h2></div><p class="section-note">Fresh picks from our kitchen,<br>ready when you are.</p></div>
+    <form class="filters" method="get" action="{% url 'home' %}">
+      <label class="search-box"><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ query }}" placeholder="Search dishes or ingredients" aria-label="Search menu"></label>
+      <label class="select-wrap"><span class="sr-only">Category</span><select name="category" aria-label="Filter by category"><option value="">All categories</option>{% for category in categories %}<option value="{{ category.slug }}" {% if selected_category == category.slug %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select></label>
+      <label class="select-wrap"><span class="sr-only">Sort menu</span><select name="sort" aria-label="Sort menu"><option value="popular" {% if sort == 'popular' %}selected{% endif %}>Recommended</option><option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>Price: low to high</option><option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Price: high to low</option></select></label>
+      <button class="filter-button" type="submit">Find food <span aria-hidden="true">→</span></button>
+    </form>
+    {% if items %}<div class="menu-grid">{% for item in items %}<article class="food-card"><div class="food-image">{% if item.image %}<img src="{{ item.image.url }}" alt="{{ item.name }}">{% else %}<div class="food-placeholder" aria-hidden="true">{% cycle '🥗' '🍔' '🍜' '🍰' '🥙' '🍕' %}</div>{% endif %}<span class="category-pill">{{ item.category.name }}</span></div><div class="food-info"><div class="food-title-row"><h3>{{ item.name }}</h3><strong>₹{{ item.price|floatformat:2 }}</strong></div><p>{{ item.description|default:'Freshly prepared with care.' }}</p><div class="food-meta"><span>{% if item.dietary_type == 'vegetarian' %}<i class="diet-dot veg"></i> Vegetarian{% elif item.dietary_type == 'vegan' %}<i class="diet-dot vegan"></i> Vegan{% else %}<i class="diet-dot any"></i> Kitchen favorite{% endif %}</span><span class="available">Available now</span></div><form class="quantity-picker" method="post" action="{% url 'change_cart_quantity' item.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}#menu"><button type="submit" name="delta" value="-1" aria-label="Remove one {{ item.name }}" {% if not item.cart_quantity %}disabled{% endif %}>−</button><span class="picker-quantity" aria-live="polite">{{ item.cart_quantity }}</span><button type="submit" name="delta" value="1" aria-label="Add one {{ item.name }}" {% if item.cart_quantity >= 99 %}disabled{% endif %}>+</button></form></div></article>{% endfor %}</div>{% else %}<div class="empty-state"><span aria-hidden="true">🍽️</span><h3>{% if query or selected_category %}No dishes match those filters{% else %}The menu is getting ready{% endif %}</h3><p>{% if query or selected_category %}Try another search or choose a different category.{% else %}Our team can add dishes through the staff menu manager.{% endif %}</p>{% if query or selected_category %}<a href="{% url 'home' %}">Clear filters</a>{% endif %}</div>{% endif %}
+  </section>
+  <section class="order-preview" id="your-order" aria-label="Your order"><div id="order-preview-content">{% include "store/order_preview.html" %}</div></section>
+  <div id="cart-announcement" class="sr-only" role="status" aria-live="polite"></div>
+  <section class="closing-band" id="about"><p>GOOD FOOD. GOOD MOOD.</p><span>Quick Bite is bringing everyday favorites a little closer.</span><span class="band-sparkle" aria-hidden="true">✳</span></section>
+</main>
+<footer><a class="brand footer-brand" href="{% url 'home' %}"><span class="brand-mark">QB</span><span>quick<span class="brand-accent">bite</span></span></a><span>Made fresh, served with care.</span><span>© {% now 'Y' %} Quick Bite</span></footer>
+</body>
+</html>

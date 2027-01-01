@@ -1,0 +1,27 @@
+.order-preview{margin:0 10% 60px;padding:26px;background:white;border:1px solid var(--line);border-radius:10px;scroll-margin-top:16px}
+.order-preview-heading,.order-preview-list li,.order-preview-total,.order-bottom-bar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.order-preview-heading h2{margin:4px 0 10px;font:600 34px 'Playfair Display',serif}
+.order-preview-heading>span,.order-preview-empty{color:var(--muted)}
+.order-preview-list{list-style:none;margin:12px 0;padding:0}
+.order-preview-list li,.order-preview-total{padding:12px 0;border-bottom:1px solid var(--line)}
+.order-preview-total{border:0;font-size:17px}
+.order-preview-checkout,.order-bottom-bar a{display:inline-block;background:var(--green);color:white;text-decoration:none;border-radius:6px;padding:11px 16px;font-weight:700;font-size:13px}
+.order-bottom-bar{position:fixed;z-index:20;bottom:0;left:0;right:0;background:var(--ink);color:white;padding:10px max(6%,calc((100vw - 1100px)/2));box-shadow:0 -3px 15px #0002;font-size:14px}
+body:has(.order-bottom-bar){padding-bottom:70px}
+@media(max-width:620px){.order-preview{margin:0 5% 35px;padding:18px}.order-bottom-bar{padding:10px 5%}.order-bottom-bar a{padding:9px 12px}}
+
+.quantity-picker{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;border:1px solid var(--line);border-radius:6px;background:#f5f8f3}
+.quantity-picker button{display:grid;place-items:center;min-width:42px;min-height:40px;border:0;border-radius:5px;background:var(--green);color:white;font-size:22px;line-height:1;cursor:pointer}
+.quantity-picker button:disabled{background:#e4e9e1;color:#8a9587;cursor:default}
+.picker-quantity{font-weight:700;font-size:15px;min-width:24px;text-align:center}
+.cart-update-error{position:fixed;z-index:30;top:12px;left:5%;right:5%;padding:12px;background:#fff0e8;color:#773b22;border:1px solid #d4a58d;border-radius:6px}
+@media(max-width:620px){.quantity-picker{margin-top:8px}.quantity-picker button{min-width:44px;min-height:44px}}
+
+.cart-line{grid-template-columns:minmax(0,1fr) auto auto}
+.cart-line .quantity-picker{margin:0}
+.kitchen-order-foot .small-action{min-height:40px;padding:0 15px;font-size:12px}
+@media(max-width:620px){
+  .cart-line{grid-template-columns:minmax(0,1fr) auto}
+  .cart-line .quantity-picker{grid-column:1;grid-row:2;justify-self:start}
+  .cart-line .line-total{grid-column:2;grid-row:1}
+}

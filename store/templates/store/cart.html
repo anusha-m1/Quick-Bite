@@ -1,0 +1,15 @@
+{% load static %}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Your order | Quick Bite</title><link rel="stylesheet" href="{% static 'css/site.css' %}"><link rel="stylesheet" href="{% static 'css/orders.css' %}"><link rel="stylesheet" href="{% static 'css/responsive.css' %}"><link rel="stylesheet" href="{% static 'css/cart-preview.css' %}"></head><body>
+<header class="topbar"><a class="brand" href="{% url 'home' %}"><span class="brand-mark">QB</span><span>quick<span class="brand-accent">bite</span></span></a><nav class="nav-links"><a href="{% url 'home' %}">Menu</a><a class="active" href="{% url 'cart' %}">Your order</a></nav></header>
+<main class="order-page"><p class="eyebrow">YOUR QUICK BITE</p><h1>Review your <em>order.</em></h1>{% for message in messages %}<div class="order-message">{{ message }}</div>{% endfor %}
+{% if lines %}<div class="cart-layout"><section class="order-panel">{% for line in lines %}<article class="cart-line">
+<div class="cart-dish"><strong>{{ line.item.name }}</strong><span>₹{{ line.item.price|floatformat:2 }} each</span></div>
+<form class="quantity-picker" method="post" action="{% url 'change_cart_quantity' line.item.id %}">{% csrf_token %}
+<input type="hidden" name="next" value="{% url 'cart' %}">
+<button type="submit" name="delta" value="-1" aria-label="Remove one {{ line.item.name }}">−</button>
+<span class="picker-quantity">{{ line.quantity }}</span>
+<button type="submit" name="delta" value="1" aria-label="Add one {{ line.item.name }}" {% if line.quantity >= 99 %}disabled{% endif %}>+</button>
+</form>
+<strong class="line-total">₹{{ line.line_total|floatformat:2 }}</strong>
+</article>{% endfor %}</section><aside class="total-panel"><p class="eyebrow">ORDER SUMMARY</p><div class="summary-row"><span>{{ cart_count }} item{{ cart_count|pluralize }}</span><strong>₹{{ total|floatformat:2 }}</strong></div><p class="payment-note">Pay in person at the restaurant when your order is served or collected.</p><a class="primary-action" href="{% url 'checkout' %}">Continue to details <span>→</span></a><a class="back-link" href="{% url 'home' %}">← Add more dishes</a></aside></div>{% else %}<div class="empty-state"><span aria-hidden="true">🧺</span><h3>Your order is empty</h3><p>Choose something tasty from the menu to get started.</p><a class="primary-action inline-action" href="{% url 'home' %}">Browse menu →</a></div>{% endif %}</main>
+<footer><a class="brand footer-brand" href="{% url 'home' %}"><span class="brand-mark">QB</span><span>quick<span class="brand-accent">bite</span></span></a><span>Made fresh, served with care.</span><span>© {% now 'Y' %} Quick Bite</span></footer></body></html>

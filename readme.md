@@ -1,126 +1,74 @@
-# Quick Bite Food Delivery
+# Quick Bite — Restaurant QR Ordering
 
-A Django-based food delivery web application where users can browse food items, add them to a cart, place orders, and pay via Cash on Delivery or Stripe online payment.
-
----
+A single-restaurant Django app for table QR ordering, menu management, a kitchen ticket screen, and counter-payment tracking. Customers do not create accounts and do not pay online. Staff use individual Django accounts.
 
 ## Features
 
-- Browse a menu of food items with images and descriptions
-- Add items to a shopping cart and update quantities
-- View and manage your cart
-- Place orders with Cash on Delivery or Online Payment (Stripe)
-- View and delete your order history
-- Responsive and modern UI
+- Mobile menu with category, search, and price filters; menu availability and dietary labels.
+- Unique QR link per dining table. Scanning binds the browser session to that table; table number is not customer-entered.
+- Cart and checkout; phone is optional and not format-validated. Takeaway is offered only when the customer has not scanned a table QR.
+- Order and item price snapshots, with a visible confirmation reference.
+- Staff-only kitchen queue with table, item quantities, daily order count, status changes, and WebSocket live refresh (with periodic page refresh fallback).
+- Django Admin for categories, dishes, dining tables, orders, and marking counter payments paid. Menu staff creator/editor tracking.
+- Manager sales summary: paid, served orders for the last 30 days with daily totals and popular items.
+- Django ORM supports SQLite locally and MySQL or PostgreSQL when `DATABASE_URL` is set.
 
----
+## Start locally (Windows / VS Code)
 
-## Tech Stack
+Open this project folder in VS Code, then run these in its PowerShell terminal:
 
-- **Backend:** Django 4.x
-- **Frontend:** HTML, CSS, JavaScript
-- **Database:** SQLite (default, can be changed)
-- **Payments:** Stripe API (test mode)
-
----
-
-## Setup Instructions
-
-### 1. Clone the Repository
-
-```sh
-git clone <your-repo-url>
-cd fooddelivery
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py seed_menu
+.\.venv\Scripts\python.exe manage.py createsuperuser
+.\.venv\Scripts\python.exe manage.py runserver
 ```
 
-### 2. Install Dependencies
+Open `http://127.0.0.1:8000/`. Sign in at `/admin/`. In **Dining tables**, add table numbers such as `1`, `2`, `3`; saving creates a QR image. Set `PUBLIC_BASE_URL` to the address customers' phones can open before creating the QRs. For same-Wi-Fi phone testing, run the server with `0.0.0.0:8000`, allow it through Windows Firewall, and set `PUBLIC_BASE_URL` to your computer's LAN IP, such as `http://192.168.1.20:8000`. Re-save/regenerate the table QR codes after changing this URL. A deployed site must use its HTTPS public URL.
 
-```sh
-pip install -r requirements.txt
-```
-Or manually:
-```sh
-pip install django stripe
-```
+## End-to-end workflow
 
-### 3. Stripe Setup
+1. Add categories and menu items in Admin. Each menu edit records the staff account that made it.
+2. Add a dining table. Download/view the generated QR image and place its print at that table.
+3. The customer scans the QR, chooses dishes and quantities, enters their name, and places the order. No delivery address or online payment is requested.
+4. A staff member signs in at `/admin/` and opens `/staff/kitchen/`. The ticket shows its table and dishes; new orders appear live.
+5. Kitchen staff move tickets through Pending → Accepted → Preparing → Ready → Served. A waiter can then bring the food.
+6. At the counter, staff mark the order's **Payment status** as **Paid** in Admin. `/staff/sales/` reports paid and served orders. `/staff/orders/` shows the order list and daily count.
 
-- Register at [Stripe](https://dashboard.stripe.com/register) and get your **test secret key**.
-- In `orders/views.py`, set your Stripe secret key:
-  ```python
-  stripe.api_key = 'sk_test_...'
-  ```
-- You can find your key in the Stripe dashboard under **Developers > API keys**.
+## MySQL setup
 
-### 4. Database Migration
+Create a MySQL database and user with `utf8mb4`, install the project's `mysqlclient` requirement, then set `DATABASE_URL` in the shell/deployment environment, for example:
 
-```sh
-python manage.py makemigrations
-python manage.py migrate
+```text
+mysql://quickbite_user:your-password@localhost:3306/quickbite
 ```
 
-### 5. Create Superuser (optional, for admin access)
+Then run `python manage.py migrate`. Keep database passwords and `DJANGO_SECRET_KEY` out of source control. Set `DJANGO_DEBUG=false`, `DJANGO_ALLOWED_HOSTS` to your domain, and `PUBLIC_BASE_URL` to your HTTPS site for production. Production WebSockets need Redis: set `REDIS_URL=redis://...`; the in-memory channel layer is only suitable for local/single-process development. Run an ASGI server such as Daphne or an ASGI-capable deployment service for WebSockets.
 
-```sh
-python manage.py createsuperuser
+## Verify the build
+
+```powershell
+.\.venv\Scripts\python.exe manage.py check
+.\.venv\Scripts\python.exe manage.py test store
 ```
 
-### 6. Run the Development Server
+Tests cover QR-to-table ordering, quantity totals and saved subtotals, takeaway, staff-only kitchen access, status changes, and sales page access.
 
-```sh
-python manage.py runserver
+## Main folders
+
+```text
+config/                 Django settings, URLs, ASGI and WSGI
+store/models.py         Categories, dishes, tables, orders and order lines
+store/views.py          Customer, kitchen and sales workflows
+store/admin.py          Staff data management and QR generation
+store/consumers.py      Authenticated kitchen WebSocket
+store/migrations/       Database schema history
+store/templates/store/  Customer and staff pages
+assets/css/             Responsive project styling
+media/                  Generated QR images and uploaded menu photos
 ```
 
-Visit [http://127.0.0.1:8000/](http://127.0.0.1:8000/) in your browser.
-
----
-
-## Folder Structure
-
-```
-fooddelivery/
-├── fooddelivery/         # Django project settings
-├── orders/              # Main app: models, views, templates
-│   ├── templates/
-│   │   ├── home.html
-│   │   ├── cart.html
-│   │   └── my_orders.html
-│   └── static/
-│       ├── style.css
-│       └── script.js
-├── media/               # Uploaded images
-├── db.sqlite3           # SQLite database
-└── manage.py
-```
-
----
-
-## Payment Integration
-
-- **Cash on Delivery:** Order is placed directly.
-- **Online Payment:** Redirects to Stripe Checkout. On success, order is placed.
-
----
-
-## Customization
-
-- Add or edit food items via Django admin (`/admin/`).
-- Change currency or payment settings in `views.py` and Stripe dashboard.
-
----
-
-## License
-
-MIT License
-
----
-
-## Credits
-
-- [Django](https://www.djangoproject.com/)
-- [Stripe](https://stripe.com/)
-- [Boxicons](https://boxicons.com/) for icons
-
----
-
-**Enjoy your food delivery app!**
+This is a learning-ready single-restaurant foundation. Before a multi-location commercial launch, add per-restaurant data isolation, audit history for order status/payment changes, backup/restore drills, monitoring, and deployment secrets management.
