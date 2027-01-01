@@ -1,0 +1,11 @@
+<div class="order-preview-heading"><div><p class="eyebrow">YOUR SELECTION</p><h2>Your order</h2></div><span>{{ cart_count }} item{{ cart_count|pluralize }}</span></div>
+{% if cart_lines %}
+  <ul class="order-preview-list">
+    {% for line in cart_lines %}<li><span>{{ line.quantity }} × {{ line.item.name }}</span><strong>₹{{ line.line_total|floatformat:2 }}</strong></li>{% endfor %}
+  </ul>
+  <div class="order-preview-total"><span>Total</span><strong>₹{{ cart_total|floatformat:2 }}</strong></div>
+  <a class="order-preview-checkout" href="{% url 'cart' %}">Review order and checkout →</a>
+  <div class="order-bottom-bar"><span><strong>{{ cart_count }} item{{ cart_count|pluralize }}</strong> · ₹{{ cart_total|floatformat:2 }}</span><a href="#your-order">View your order ↓</a></div>
+{% else %}
+  <p class="order-preview-empty">Add a dish from the menu to see it here.</p>
+{% endif %}
